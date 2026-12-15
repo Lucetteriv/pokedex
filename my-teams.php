@@ -9,7 +9,18 @@ $pageTitle = 'Mes équipes';
 // TODO 3 ★★ À toi de jouer. Pourquoi, découpage et indices : page de l'étape 7, section « TODO 3 ».
 //   Une requête qui donne une ligne par membre d'équipe, l'équipe la plus récente en premier, les membres dans leur ordre,
 //   avec ces colonnes : id, name, created_at (de l'équipe), pokemon_id et pokemon_name.
-$sql = 'SELECT 1 LIMIT 0';
+$sql = <<<'SQL'
+SELECT
+    t.id,
+    t.name,
+    t.created_at,
+    tm.pokemon_id,
+    p.name AS pokemon_name
+FROM team AS t
+INNER JOIN team_member AS tm ON tm.team_id = t.id
+INNER JOIN pokemon AS p ON p.id = tm.pokemon_id
+ORDER BY t.created_at DESC, t.id DESC, tm.position ASC
+SQL;
 
 // Fourni : une ligne par membre, regroupées par équipe.
 $teams = [];
@@ -36,13 +47,13 @@ require __DIR__ . '/partials/header.php';
 <ul class="saved-teams">
   <?php foreach ($teams as $teamId => $team): ?>
     <li class="saved-team">
-      <h2 class="saved-team-name"><?= $team['name'] /* TODO 4 ★★ À toi de jouer : échappe ce nom, il a été tapé par un utilisateur. Pourquoi, découpage et indices : page de l'étape 7, section « TODO 4 ». */ ?></h2>
+      <h2 class="saved-team-name"><?= htmlspecialchars($team['name'], ENT_QUOTES, 'UTF-8') ?></h2>
       <p class="saved-team-date">Enregistrée le <?= date('d/m/Y à H:i', strtotime($team['created_at'])) ?></p>
       <ul class="saved-team-members">
         <?php foreach ($team['members'] as $member): ?>
           <li>
             <img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/<?= (int) $member['id'] ?>.png" alt="" width="48" height="48">
-            <?= htmlspecialchars($member['name']) ?>
+            <?= htmlspecialchars($member['name'], ENT_QUOTES, 'UTF-8') ?>
           </li>
         <?php endforeach; ?>
       </ul>
