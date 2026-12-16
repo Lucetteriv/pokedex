@@ -6,21 +6,12 @@ require __DIR__ . '/src/db.php';
 
 $pageTitle = 'Mes équipes';
 
-// TODO 3 ★★ À toi de jouer. Pourquoi, découpage et indices : page de l'étape 7, section « TODO 3 ».
-//   Une requête qui donne une ligne par membre d'équipe, l'équipe la plus récente en premier, les membres dans leur ordre,
-//   avec ces colonnes : id, name, created_at (de l'équipe), pokemon_id et pokemon_name.
-$sql = <<<'SQL'
-SELECT
-    t.id,
-    t.name,
-    t.created_at,
-    tm.pokemon_id,
-    p.name AS pokemon_name
-FROM team AS t
-INNER JOIN team_member AS tm ON tm.team_id = t.id
-INNER JOIN pokemon AS p ON p.id = tm.pokemon_id
-ORDER BY t.created_at DESC, t.id DESC, tm.position ASC
-SQL;
+// Une ligne par membre : les trois tables reliées par leurs clés.
+$sql = 'SELECT t.id, t.name, t.created_at, p.id AS pokemon_id, p.name AS pokemon_name
+        FROM team t
+        JOIN team_member m ON m.team_id = t.id
+        JOIN pokemon p ON p.id = m.pokemon_id
+        ORDER BY t.created_at DESC, t.id DESC, m.position';
 
 // Fourni : une ligne par membre, regroupées par équipe.
 $teams = [];
@@ -47,13 +38,13 @@ require __DIR__ . '/partials/header.php';
 <ul class="saved-teams">
   <?php foreach ($teams as $teamId => $team): ?>
     <li class="saved-team">
-      <h2 class="saved-team-name"><?= htmlspecialchars($team['name'], ENT_QUOTES, 'UTF-8') ?></h2>
+      <h2 class="saved-team-name"><?= htmlspecialchars($team['name']) ?></h2>
       <p class="saved-team-date">Enregistrée le <?= date('d/m/Y à H:i', strtotime($team['created_at'])) ?></p>
       <ul class="saved-team-members">
         <?php foreach ($team['members'] as $member): ?>
           <li>
             <img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/<?= (int) $member['id'] ?>.png" alt="" width="48" height="48">
-            <?= htmlspecialchars($member['name'], ENT_QUOTES, 'UTF-8') ?>
+            <?= htmlspecialchars($member['name']) ?>
           </li>
         <?php endforeach; ?>
       </ul>

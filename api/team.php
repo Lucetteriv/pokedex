@@ -9,17 +9,15 @@ require __DIR__ . '/../src/db.php';
 require __DIR__ . '/../src/json.php';
 require __DIR__ . '/../src/team.php';
 
-// TODO 1 ★ À toi de jouer : démarre la session (sans elle, $_SESSION est oubliée après chaque requête). Pourquoi, découpage et indices : page de l'étape 6, section « TODO 1 ».
-
 session_start();
 
 if ($_SERVER['REQUEST_METHOD'] === 'GET') {
     sendJson(['team' => getTeam()]);
 }
 
-// TODO 2 ★ À toi de jouer : lis l'action et l'id envoyés par le JavaScript, comme un formulaire (dans $_POST). Pourquoi, découpage et indices : page de l'étape 6, section « TODO 2 ».
-$action = filter_var($_POST['action'] ?? '');
-$id = (int) filter_var($_POST['id'] ?? null, FILTER_VALIDATE_INT);
+$action = $_POST['action'] ?? '';
+// filter_var : le nombre entier, ou false (donc 0) pour "abc", "1 OR 1=1"…
+$id = (int) filter_var($_POST['id'] ?? '', FILTER_VALIDATE_INT);
 
 if ($action === 'add') {
     $result = addToTeam(getDb(), $id);
